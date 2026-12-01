@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "ultracut": {
+      "type": "http",
+      "url": "https://ultracut.app/claude/mcp"
+    }
+  }
+}
