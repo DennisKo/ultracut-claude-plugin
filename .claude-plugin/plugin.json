@@ -18,7 +18,7 @@
     "shorts",
     "reels"
   ],
-  "icon": "./logo.png",
+  "icon": "./.claude-plugin/icon.png",
   "documentationUrl": "https://ultracut.app/docs",
   "supportUrl": "https://ultracut.app/support",
   "privacyPolicyUrl": "https://ultracut.app/privacy",
