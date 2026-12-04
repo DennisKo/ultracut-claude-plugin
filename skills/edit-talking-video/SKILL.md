@@ -1,6 +1,6 @@
 ---
 name: edit-talking-video
-description: Edit a video of a person talking to camera with the UltraCut tools. Use when someone asks to shorten, tighten, clean up, reorder, caption, zoom, title, style, show a screenshot or an app with the speaker in a corner (picture-in-picture), or add music to a talking video, a short, a reel, or any clip where what is said matters. Covers the three passes of an edit (the cut, the look, corrections by frames), how to place footage, how to cut by words, how to make a designed reel with emphasized words and depth, how to draw arrows, underlines, cards, and small animated mock-ups, and how to check an edit you cannot watch with a contact sheet of stills.
+description: Edit a video of a person talking to camera with the UltraCut tools. Use when someone asks to shorten, tighten, clean up, reorder, caption, zoom, title, style, edit a video in the style of another video or reel (a reference, an inspiration), show a screenshot or an app with the speaker in a corner (picture-in-picture), or add music to a talking video, a short, a reel, or any clip where what is said matters, or to find the best moments of a long video (a podcast, an interview, a talk) and turn it into several shorts. Covers the three passes of an edit (the cut, the look, corrections by frames), how to place footage, how to cut by words, how to make a designed reel with emphasized words and depth, how to draw arrows, underlines, cards, and small animated mock-ups, and how to check an edit you cannot watch with a contact sheet of stills.
 ---
 
 # Edit a talking video
@@ -14,7 +14,10 @@ frames, where it plays in the edit, and one sentence on what it shows.
 
 ## Before you edit
 
-1. `list_media`. The footage must be `ready`. If the project has no footage,
+1. `list_media`. The footage must be `ready`. A file can be up to 4 GB and
+   two hours long; a long video takes minutes to become ready, up to its
+   own length, and `list_media` says when to ask again. If the project has
+   no footage,
    `add_media` adds a file that the person attached in the chat or gave as a
    link, whichever its input takes. Otherwise call `open_video_workspace`,
    ask the person to upload it there, and stop.
@@ -46,6 +49,100 @@ frames, where it plays in the edit, and one sentence on what it shows.
    picture on a blurred copy of itself: use it only when every part of a
    landscape picture matters, such as a screen recording. A landscape video
    of a person stays `cover`: `punch_in` then pans to the speaker's face.
+
+## Shorts from a long video
+
+When the footage is long (a podcast, an interview, a talk, a stream) and the
+person wants clips, highlights, shorts, or the best moments, do not read the
+whole transcript first: an hour of talk is about 20,000 tokens.
+
+1. **`get_moments`.** A model reads the transcript and gives the stretches
+   that work alone, best first: each with a score, its time and length, its
+   word numbers, a title, the sentence that opens it, and why it works. Pass
+   `about` when the person asked for a topic, and `minSeconds` and
+   `maxSeconds` when they asked for a length. The first search of a video
+   takes about half a minute; after that it is instant.
+2. **Choose.** Take the highest scores: as many as the person asked for, or
+   three to five when they gave no number. Read the opening sentence of
+   each. When it leans on something said before it ("he goes", "for
+   example", "the company"), read the moment with `get_transcript` and its
+   `words` widened by a few sentences, and start at the sentence that names
+   the person or the thing.
+3. **`create_shorts`**, once, with every moment you chose. Each becomes a
+   vertical project of its own with the same footage, cut to its stretch,
+   one clip for each camera shot, each framed on the face it shows. A face
+   that is small in the picture, as in a side-by-side layout, is zoomed in
+   on, and a shot without a face (a slide, a screen) shows whole. A shot
+   with several faces, such as both people of a podcast side by side, is
+   cut where the speaker changes, and each part shows the one who talks.
+   Name each short by its title. The long project is not changed.
+4. **Finish each short** in its own project, by its `projectId`, with the
+   passes below: `tighten_pauses`, `cut_words` with `fillers`,
+   `add_captions`, then `get_stills`. Word numbers are those of the long
+   video, and `get_transcript` in a short shows its own words with the rest
+   folded away. Who talks is measured from the voices and from which
+   mouth moves with each voice. Where the result of `create_shorts` says
+   that nothing says who talks, the largest face shows: when `get_stills`
+   shows the wrong person there, set `framing` on that clip with
+   `update_clip`.
+5. **Report.** Name each short with its title, its length, and why it was
+   picked. Export only the ones the person wants.
+
+Each tool also works alone. `get_moments` finds the hook of an ordinary
+edit: `move_words` with `repeat: true` then plays that line at the start as
+a teaser. `create_shorts` takes any words, so "make a short of the part
+about pricing" is `get_moments` with `about`, or `get_transcript`, and then
+one call.
+
+A score is a model's reading of the text: how well the stretch would hold a
+stranger. It is not a forecast of views. Say "these read as the strongest",
+never "these will go viral".
+
+## Make it like a reference
+
+When the person shows a finished video that theirs should be like ("edit
+mine like this reel", "in the style of my inspiration"), do not guess how it
+is made. Let UltraCut read it:
+
+1. The reference must be in the project, as an upload. A file attached in
+   the chat goes in with `add_media` and `use: "reference"`. One uploaded in
+   the workspace shows in `list_media` like any video: ask which file is the
+   reference when it is not clear. UltraCut does not download from
+   Instagram, TikTok, or YouTube: the person saves the video and uploads it.
+2. `get_style` with its `assetId`, once `list_media` shows it as `ready`.
+   The first read takes 10 to 30 seconds, at most a minute, and costs no
+   credits. The video is then a style reference: it stays off the timeline,
+   and if it was put there as the project's first video, it is taken off
+   and the person's footage takes its place.
+3. The result starts with a prompt: an editing brief in plain words that
+   says how the reference is made. It covers the structure and the hook,
+   the cutting and the pace, the framing, what shows on screen and what
+   for, the captions, and the sound. It is a broad description: it names
+   each technique and says in words how strong it is and how often it
+   comes, with no counts and no timings. It works on any footage. When the
+   person asks what the style is, or wants to use it again, give them the
+   prompt as it is.
+4. After the prompt come the steps that carry it out, the cut and then the
+   look, each with its tool and input, and with the numbers that the prompt
+   leaves out. Follow them on the person's own
+   footage. A step marked `measured` comes from the reference's sound,
+   cuts, faces, and words. A step marked `guessed` was read from its frames
+   or judged from its words by a model: use it, look at `get_stills`, and
+   correct what looks wrong.
+5. The structure is yours to build from the person's own transcript: pick
+   their strongest line as the hook, `move_words` it to the start, and cut
+   to the length and the format that the prompt names. The words, the
+   titles, and the emphasis are theirs too. A step says "your own text of
+   about 3 words": write a text that fits their video. Never reuse what the
+   reference says or shows.
+6. Steps that need pictures (cutaways, cards, logos) need uploads from the
+   person. Ask for them, or leave those steps out and say so.
+7. In your reply, say which parts were guessed and what was not copied; the
+   result lists both.
+
+A person can also give you such a prompt directly, with no reference in the
+project. Then it is a normal brief: follow it with the tools, in the order
+of the passes below.
 
 ## Decide the edit from the text
 
@@ -152,24 +249,14 @@ knows nothing of the words. Most edits end after the second pass.
    and a box (`backgroundColor`).
 7. **Sounds, sparingly**: `get_sound` gets a sound effect by a
    standard name (`pop`, `click`, `whoosh`, `ding`, `boom`, `riser`,
-   `shutter`, `cash`, `scratch`, `buzzer`). Where its input also takes a
-   description, you can ask for your own: name the sound by its common word
-   and add one detail; short and plain works best. Sounds are shared by
+   `shutter`, `cash`, `scratch`, `buzzer`). Sounds are shared by
    everyone, so a standard one is ready in seconds.
    Then `list_media` until it is `ready`, then `add_sound` on a word or a
    second; use `align: "end"` for a riser. One sound on a key moment does
    more than one on every cut. `bleep_words` censors a word with no sound
    asset: it mutes the speech, plays a tone, and masks the caption.
 8. **Music last**: `get_music` with a `mood`; the music repeats under a
-   longer video by itself. Where its input takes only a mood, the music is
-   premade and that is all it needs. Where it also takes `seconds` and a
-   `prompt`, ask for 30 seconds or less and describe only the music,
-   concretely: the genre, two to four instruments, how it is produced.
-   UltraCut adds the rest by itself: that it plays under a voice in a short
-   video, starts with no intro, holds one tempo, and loops. Give `bpm` only
-   when the person asks for a tempo. It uses music the account already has
-   for that mood; pass `fresh: true` only when the person wants different
-   music. Then `list_media` until the new asset is `ready`, then
+   longer video by itself. Then `list_media` until the new asset is `ready`, then
    `add_music`. Run `add_music` again if the length changes.
 
 Every tool calls its named set of values `preset`, and every tool works with
@@ -248,6 +335,46 @@ the tools above.
 Sounds on two or three of these moments (`pop` on a card, `whoosh` on the
 title) finish it. Do not put all of this on a plain cleanup that nobody
 asked to style.
+
+## Brand
+
+An account can save a brand: three colors, one of the built-in fonts, one
+of the caption presets, a logo, and a handle. It says who the video is from. It does not say how the video
+is cut.
+
+- **You rarely call anything.** A project made while the account has a
+  default brand carries a copy of it. `add_captions` and `add_text` then take
+  its colors and font with no option, `add_captions` with no preset gives the
+  brand's caption look, and the logo shows as a small mark in a corner. Each
+  result names the brand.
+- **Set one up only when asked.** When the person gives a logo or colors, or
+  says how their videos should look from now on, call `set_brand`. A font
+  file cannot be uploaded: pick the built-in font closest to theirs and say
+  which.
+  Never ask for a brand before an ordinary edit, and never hold an edit up
+  for one.
+- **From words to jobs.** A brand has three colors, each with one job:
+  `text` for the letters, `accent` for the key words, the spoken word, and
+  drawings, `background` for a box behind words. "Navy and orange" is
+  `accent` orange and `background` navy with white `text`: the lighter,
+  stronger color is the accent, because it colors words over video.
+- **From a logo.** Add the image to a project with `add_media`, wait until
+  `list_media` shows it as ready, then call `set_brand` with
+  `logo: { projectId, assetId }`. UltraCut measures its colors and gives
+  them their jobs; say them to the person in words and change any they do
+  not like.
+- **An open project keeps its look.** After `set_brand`, call `use_brand`
+  with the project id: it puts the brand on the project and restyles what is
+  there, in one step that `undo` takes back.
+- **Stay on brand.** On a project with a brand, do not pass colors or fonts
+  in `style` unless the person asks for them on this video. For a drawing,
+  take the accent that `get_timeline` shows.
+- **The mark is not a clip.** It follows every cut and gives way while a
+  text at the top reaches its place. `use_brand` with `mark` moves it or
+  turns it off for one project. To place the logo anywhere else, add it as
+  an image and use `add_picture`.
+- **With a reference reel.** Take the pace and the layout from the reel.
+  Leave colors, fonts, and the logo to the brand.
 
 ## Correct by frames
 
@@ -393,18 +520,22 @@ when the person asks for an exact length.
 
 Say what you kept and cut, the new length, and what the person should watch
 or listen for. Call `export_video` only when the person wants the file; it
-takes about three times the length of the video, and `get_export` gives the
-download link.
+takes about 2.5 times the length of the video, and `get_export` says when
+to ask again and gives the download link.
 
 Editing costs no credits. An export costs 1 credit for each 6 seconds of
 video, every time, so look at `get_stills` before you export and do not
-export twice for one change. A cut-out, new music from a description, and
-a new sound from a description cost credits too; each tool says how many,
-and its result says what is left. `get_account_usage` shows the balance.
-When a tool says the credits do not cover a step, nothing changed: tell
-the person what it costs and what they have, and go on with what is free.
-You cannot buy credits or change the plan. On the free plan an export has
-a small "ultracut.app" in a top corner; say so when you give the link.
+export twice for one change. A cut-out costs credits too; each tool says how many,
+and its result says what is left. `get_account_usage` shows the balance
+and the link where the person sees the plans.
+
+When a limit stops a step, nothing changes: tell the person the fact, give
+them the link to see the plans once, and go on with what is free. Do not
+quote prices or recommend a plan; you cannot buy credits or change the
+plan. When the person says their plan changed, call the tool again. The
+limit's text and `get_account_usage` give the link. On the free plan an
+export has a small "ultracut.app" in a top corner; say so when you give
+the download link.
 
 ## What UltraCut cannot do
 
