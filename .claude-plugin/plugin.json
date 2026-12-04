@@ -1,7 +1,7 @@
 {
   "name": "ultracut",
   "displayName": "UltraCut",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "Edit talking videos by asking Claude: cut by words, remove filler words and pauses, add captions, zooms, titles, and premade music, and export an MP4.",
   "author": {
     "name": "Dennis Kortsch",
@@ -19,7 +19,7 @@
     "reels"
   ],
   "icon": "./.claude-plugin/icon.png",
-  "documentationUrl": "https://ultracut.app/docs",
+  "documentationUrl": "https://github.com/DennisKo/ultracut-claude-plugin#readme",
   "supportUrl": "https://ultracut.app/support",
   "privacyPolicyUrl": "https://ultracut.app/privacy",
   "termsOfServiceUrl": "https://ultracut.app/terms"

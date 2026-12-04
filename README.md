@@ -37,8 +37,28 @@ you upload, their transcripts, your edits, and your exports. The server
 uses premade music and sound effects; it does not generate images, video,
 or audio with AI.
 
-Nothing else is sent anywhere. The privacy policy is at
+The plugin itself sends nothing anywhere else. The privacy policy is at
 <https://ultracut.app/privacy>.
+
+## Other AI models that UltraCut uses
+
+UltraCut's server passes some of your content to other AI models, which
+write part of what Claude gets back. They run on UltraCut's accounts, not
+yours, and none of them trains on your content.
+
+- **Scribe, run by ElevenLabs,** writes the transcript of the speech in
+  every video you upload. Claude edits by that transcript.
+- **Claude Haiku, run by Anthropic** and called through Cloudflare AI
+  Gateway, writes:
+  - the one-sentence description of each shot of your videos and of each
+    picture you upload, from frames of it (what `get_shots` shows);
+  - the moments of a long video, with their titles and reasons, from its
+    transcript and what you asked the moments to be about (`get_moments`);
+  - how a reference video is laid out, from its frames, and what its hook,
+    format, and ending are, from its words (`get_style`).
+
+Every other result, such as an edit, a timeline, or an export, comes from
+UltraCut's own code, not from a model.
 
 ## Getting started
 
@@ -57,5 +77,4 @@ to the video file instead.
 
 ## Help
 
-- Documentation: <https://ultracut.app/docs>
 - Support: <https://ultracut.app/support> or <support@ultracut.app>
