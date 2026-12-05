@@ -166,9 +166,9 @@ People who edit use these words. Each one maps to a tool:
 
 - **A-cut, rough cut, clean cut**: the cut pass: `cut_words` (sentences,
   retakes, and fillers) and `tighten_pauses`.
-- **B-roll, cutaway**: `add_picture` with the preset `full`.
+- **B-roll, cutaway**: `add_picture` with the variant `full`.
 - **Picture-in-picture, face cam, a Loom-style walkthrough**: `add_picture`
-  with the preset `facecam`.
+  with the variant `facecam`.
 - **Motion plate, a zoom into a screenshot, a push-in on the UI**:
   `add_picture` with a `focus` on that part of the picture.
 - **Lower third, callout, title card**: `add_text`, or a drawing.
@@ -206,29 +206,29 @@ knows nothing of the words. Most edits end after the second pass.
 2. **`move_words`**: when a line should come earlier or later. With
    `repeat: true` the line plays at the new place and again where it was: use
    that for a teaser at the start.
-3. **`tighten_pauses`**: preset `relaxed` for "a little", `tight` for a
+3. **`tighten_pauses`**: variant `relaxed` for "a little", `tight` for a
    normal short, `rapid` for "punchy" or "fast".
-4. **`add_captions`**: pick a preset. Captions follow every later cut. Pass
+4. **`add_captions`**: pick a variant. Captions follow every later cut. Pass
    `emphasis` with the words that carry the meaning, about one word in five:
    the noun or verb a sentence turns on, a number, the punchline. They take
-   the emphasis style of the preset. Give ranges by word number, as
+   the emphasis style of the variant. Give ranges by word number, as
    everywhere: `[{ "first": 9, "last": 9 }, { "first": 14, "last": 15 }]`.
    `style.followFace` puts the captions under the speaker's chin in every
-   shot; the preset `editorial` does that by itself.
+   shot; the variant `editorial` does that by itself.
 5. **`punch_in`**: after the cuts. Run it again if you cut more.
 6. **`add_text`** for a title, a label, or a callout, **`add_picture`** to
-   show an uploaded picture while the person keeps talking: preset `full`
+   show an uploaded picture while the person keeps talking: variant `full`
    covers the frame and hides a jump cut, `facecam` fills the frame with the
    picture and keeps the speaker in a rounded window in a bottom corner
    (picture-in-picture, as a screen recording with a webcam: use it for a
    screenshot, an app, or a page the person walks through, so their face
    stays in view; it needs no cut-out), `card` shows it beside the speaker
    (UltraCut finds the free space around the face), `bubble` puts it in a
-   corner. An emoji is text: `add_text` with preset `sticker` and only the
+   corner. An emoji is text: `add_text` with variant `sticker` and only the
    emoji, over the words it reacts to. `split_screen` puts the video in one
    half and another upload in the other, for the whole video.
    `green_screen` cuts the person out of the video and shows an upload
-   behind them: preset `corner` makes the person small in a bottom corner
+   behind them: variant `corner` makes the person small in a bottom corner
    over a screenshot or a clip to react to, `full` only changes what is
    behind them. Use it only when the person asks for a green screen or a
    new background, never as a touch of your own: the first use on a video
@@ -236,7 +236,7 @@ knows nothing of the words. Most edits end after the second pass.
    person must agree to that. On desktop and on the web UltraCut asks them
    in a form. Elsewhere the result tells you to ask: ask, and only after
    their yes call it again with `confirmed: true`. Then go on with other
-   edits, and export when `list_media` shows the cut-out as ready. Presets: `title`
+   edits, and export when `list_media` shows the cut-out as ready. Variants: `title`
    for the hook over the first seconds, `editorial` for big lowercase lines
    with emphasized words, `label` for a headline or topic that stays to the
    end by itself, `note` for a small
@@ -259,7 +259,7 @@ knows nothing of the words. Most edits end after the second pass.
    longer video by itself. Then `list_media` until the new asset is `ready`, then
    `add_music`. Run `add_music` again if the length changes.
 
-Every tool calls its named set of values `preset`, and every tool works with
+Every tool calls its named set of values `variant`, and every tool works with
 no options at all. Each result ends with what to do next.
 
 Edit like an editor, not a form. When captions, zoom, a title, a cutaway, or
@@ -292,10 +292,10 @@ When the person asks for a polished, designed, or "editorial" look, or shows
 a reel of that kind, these four things make it. All of them are options of
 the tools above.
 
-- **Emphasized words.** `add_captions` with the preset `editorial` and
+- **Emphasized words.** `add_captions` with the variant `editorial` and
   `emphasis`: one lowercase word at a time under the chin, the key words in
   a yellow italic serif. Keep the same emphasis style on the titles: the
-  text preset `editorial` matches it.
+  text variant `editorial` matches it.
 - **A title that builds.** For the hook or the one sentence that matters,
   write the spoken words out as a title: `add_text` with `words` for that
   sentence, the same words as `text` in short lines, `reveal: true`, and
@@ -304,7 +304,7 @@ the tools above.
 
   ```json
   {
-    "preset": "editorial",
+    "variant": "editorial",
     "words": { "first": 12, "last": 23 },
     "text": "we're gonna\nlearn how to\n*get claude*\n*to edit*\nour yaps\nfor us.",
     "reveal": true,
@@ -315,7 +315,7 @@ the tools above.
   The text must have exactly as many words as the range plays, fillers
   included; the result says whether the lines came in on the words.
 
-- **Cards with life.** `add_picture` with the preset `card` and a
+- **Cards with life.** `add_picture` with the variant `card` and a
   `rotation` of a few degrees, the next card leaning the other way, and
   `exit: "pop"`. `boxEnd` moves a card while it shows; a wide box that moves
   sideways is a strip of pictures that scrolls past. Several small cards on
@@ -336,45 +336,45 @@ Sounds on two or three of these moments (`pop` on a card, `whoosh` on the
 title) finish it. Do not put all of this on a plain cleanup that nobody
 asked to style.
 
-## Brand
+## Preset
 
-An account can save a brand: three colors, one of the built-in fonts, one
-of the caption presets, a logo, and a handle. It says who the video is from. It does not say how the video
+An account can save a preset: three colors, one of the built-in fonts, one
+of the caption variants, a logo, and a handle. It says who the video is from. It does not say how the video
 is cut.
 
 - **You rarely call anything.** A project made while the account has a
-  default brand carries a copy of it. `add_captions` and `add_text` then take
-  its colors and font with no option, `add_captions` with no preset gives the
-  brand's caption look, and the logo shows as a small mark in a corner. Each
-  result names the brand.
+  default preset carries a copy of it. `add_captions` and `add_text` then take
+  its colors and font with no option, `add_captions` with no variant gives the
+  preset's caption look, and the logo shows as a small mark in a corner. Each
+  result names the preset.
 - **Set one up only when asked.** When the person gives a logo or colors, or
-  says how their videos should look from now on, call `set_brand`. A font
+  says how their videos should look from now on, call `set_preset`. A font
   file cannot be uploaded: pick the built-in font closest to theirs and say
   which.
-  Never ask for a brand before an ordinary edit, and never hold an edit up
+  Never ask for a preset before an ordinary edit, and never hold an edit up
   for one.
-- **From words to jobs.** A brand has three colors, each with one job:
+- **From words to jobs.** A preset has three colors, each with one job:
   `text` for the letters, `accent` for the key words, the spoken word, and
   drawings, `background` for a box behind words. "Navy and orange" is
   `accent` orange and `background` navy with white `text`: the lighter,
   stronger color is the accent, because it colors words over video.
 - **From a logo.** Add the image to a project with `add_media`, wait until
-  `list_media` shows it as ready, then call `set_brand` with
+  `list_media` shows it as ready, then call `set_preset` with
   `logo: { projectId, assetId }`. UltraCut measures its colors and gives
   them their jobs; say them to the person in words and change any they do
   not like.
-- **An open project keeps its look.** After `set_brand`, call `use_brand`
-  with the project id: it puts the brand on the project and restyles what is
+- **An open project keeps its look.** After `set_preset`, call `use_preset`
+  with the project id: it puts the preset on the project and restyles what is
   there, in one step that `undo` takes back.
-- **Stay on brand.** On a project with a brand, do not pass colors or fonts
+- **Keep to the preset.** On a project with a preset, do not pass colors or fonts
   in `style` unless the person asks for them on this video. For a drawing,
   take the accent that `get_timeline` shows.
 - **The mark is not a clip.** It follows every cut and gives way while a
-  text at the top reaches its place. `use_brand` with `mark` moves it or
+  text at the top reaches its place. `use_preset` with `mark` moves it or
   turns it off for one project. To place the logo anywhere else, add it as
   an image and use `add_picture`.
 - **With a reference reel.** Take the pace and the layout from the reel.
-  Leave colors, fonts, and the logo to the brand.
+  Leave colors, fonts, and the logo to the preset.
 
 ## Correct by frames
 
@@ -417,6 +417,11 @@ at the top, use `position: "bottom"` or `layer: "behind"`, not a smaller
 
 A `drawing` clip holds graphics that UltraCut draws itself, so nothing needs
 an upload. No tool lays one: add it in the third pass, on a `text` track.
+A drawing points at things and mocks up a screen; it never stands in for a
+real thing. When the person asks for a picture of a product, a food, a
+place, or a person and the project has none, call `open_video_workspace`,
+ask them to upload it there, and stop. Do not draw it, and do not put a
+text in its place.
 Its `parts` are drawn in order, the last on top. Each part has a `kind`:
 `arrow`, `line`, `rectangle`, `ellipse`, `cursor` (a mouse pointer), or
 `text` (one line, for a label or an emoji as an icon).
@@ -489,8 +494,13 @@ handwritten note at the head and underlines the note:
 
 Cut whole sentences and clauses with `cut_words`, then read the length in the
 result. If it is still too long, cut the weakest sentence that is left and
-look again. Land a little under the limit. Only chase an exact frame count
-when the person asks for an exact length.
+look again. A second or less over: `tighten_pauses` takes it from the
+silences. Land a little under the limit: "a 15 second version" means about
+15 seconds, and 14 is right.
+
+Never reach a length by trimming clips with `apply_operations`. A trim by
+frames ends a clip inside a word or a breath. Only chase an exact frame
+count when the person asks for an exact length, and then still cut words.
 
 ## Check before you answer
 
@@ -543,8 +553,10 @@ It cannot change a voice, translate, change speed, add transitions, split
 the sound from the picture (J-cuts and L-cuts), or make pictures or video. A cutaway needs a picture that the person uploaded. What
 it draws itself is simple: lines, arrows, rectangles, ellipses, a pointer,
 and single lines of text. A logo, a photo, a chart with real data, or a
-screen recording comes in as an image or a video that the person uploads.
+screen recording comes in as an image or a video that the person uploads:
+without one, open the workspace for the upload and change nothing.
 When asked for something it cannot do, say so and change nothing for that
-part.
+part. Do not rebuild it by hand: captions in another language, typed as
+text clips, do not follow the words or later cuts.
 
 For every operation shape, read `references/operations.md`.
