@@ -22,16 +22,16 @@ Every change is a new version of the edit, so anything can be undone.
 - **The `edit-talking-video` skill.** It teaches Claude how to edit a talking
   video with the UltraCut tools: the order of the passes, how to cut by
   words, and how to check an edit that it cannot watch.
-- **The UltraCut connector.** `.mcp.json` points at UltraCut's remote MCP
-  server, `https://ultracut.app/claude/mcp`.
+- **The UltraCut connector:** UltraCut's remote MCP server,
+  `https://ultracut.app/claude/mcp`.
 
-The plugin has no scripts, hooks, or commands. It runs nothing on your
-computer and installs no packages.
+The plugin holds nothing else. It runs nothing on your computer and adds no
+packages to it.
 
 ## What it sends and fetches
 
 Claude talks to one server, `https://ultracut.app/claude/mcp`, and only
-after you sign in to UltraCut and allow it (OAuth). Through that server it
+after you sign in to UltraCut and allow it. Through that server it
 reads and changes the video projects in your UltraCut account: the videos
 you upload, their transcripts, your edits, and your exports. The server
 uses premade music and sound effects; it does not generate images, video,
@@ -54,15 +54,15 @@ yours, and none of them trains on your content.
     picture you upload, from frames of it (what `get_shots` shows);
   - the moments of a long video, with their titles and reasons, from its
     transcript and what you asked the moments to be about (`get_moments`);
-  - how a reference video is laid out, from its frames, and what its hook,
-    format, and ending are, from its words (`get_style`).
+  - how a reference video is laid out, from its frames, and what its
+    opening line, format, and ending are, from its words (`get_style`).
 
 Every other result, such as an edit, a timeline, or an export, comes from
 UltraCut's own code, not from a model.
 
 ## Getting started
 
-1. Install the plugin and connect UltraCut when Claude asks. An UltraCut
+1. Add the plugin and connect UltraCut when Claude asks. An UltraCut
    account is free to start.
 2. Ask Claude to open the UltraCut workspace, and upload your video there.
 3. Ask for the edit, for example:

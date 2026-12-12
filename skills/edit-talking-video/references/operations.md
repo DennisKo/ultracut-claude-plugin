@@ -11,6 +11,7 @@ something: give one when a later operation in the same batch needs it.
 | ---------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
 | `add_track`      | `kind`: `video`, `audio`, or `text`. Optional `id`, `name`, `index` (0 is the bottom layer).                                                    |
 | `remove_track`   | `trackId`                                                                                                                                       |
+| `update_track`   | `trackId`, `patch` with `muted` (video or audio: no sound), `hidden` (video or text: not drawn), `name`. `false` turns it back on               |
 | `add_clip`       | `trackId`, `clip` (see below)                                                                                                                   |
 | `update_clip`    | `clipId`, `patch` with any field of the clip except its `type`, `id`, and asset, `start` and `duration` included: see the clips below           |
 | `move_clip`      | `clipId`, `start`, optional `trackId`                                                                                                           |

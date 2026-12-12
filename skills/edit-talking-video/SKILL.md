@@ -8,19 +8,54 @@ description: Edit a video of a person talking to camera with the UltraCut tools.
 You cannot watch or listen. You edit by reading the transcript, and you check
 your work by reading what the edit says afterwards and by looking at stills
 of it. Word numbers from
-`get_transcript` are how you point at the video. `get_shots` is how you see
+`get_transcript` are how you point at the video: a word whose number ends
+in 0 carries it, as `#40`, so count from the nearest one. Every tool that
+takes words quotes back the words it changed; when they are not the ones
+you meant, `undo` and call it again with the right numbers. `get_shots` is how you see
 it: each video split at its cuts into numbered shots, each with its time, its
 frames, where it plays in the edit, and one sentence on what it shows.
+
+Every result and every error ends with what to do next: in the text as
+`Next: ...`, and in `structuredContent.next` as `{ tool, args }`, which
+you can call as it is. `tool: null` means you are done or must ask the
+person. When an input was a little outside its range, such as a pause
+length or a name in the wrong case, the tool used the nearest valid value
+and says so first ("Adjusted the input: ..."); a key that the tool does
+not have is ignored and listed there too. A key that is nearly a field's
+name, such as `expected_version`, is refused with the name it resembles
+("did you mean"); call again with that name. A word range is at most
+turned round or ended at the last word; no other word number moves.
+
+For a short phrase, such as one emphasized word, a punch-in line, or a
+filler, you can name the words as said instead of their numbers:
+`{ "text": "three hours" }`, matched with case and punctuation aside. The
+result gives the numbers it matched. When the phrase is said more than once,
+add `"near"`, a word number, to pick one. Use numbers for sentences.
 
 ## Before you edit
 
 1. `list_media`. The footage must be `ready`. A file can be up to 4 GB and
-   two hours long; a long video takes minutes to become ready, up to its
-   own length, and `list_media` says when to ask again. If the project has
-   no footage,
-   `add_media` adds a file that the person attached in the chat or gave as a
-   link, whichever its input takes. Otherwise call `open_video_workspace`,
-   ask the person to upload it there, and stop.
+   two hours long. A new file is `analyzing` for a few seconds while its
+   length is read; one that a browser cannot play as it is stays so until
+   its preview copy is made, minutes for a long video. `list_media` waits
+   up to 45 seconds for a file that is `analyzing`, so call it right after
+   an upload with no wait of your own; when the file needs longer, the
+   result gives `etaSeconds` and you call it again. A `ready` file plays and can be placed while its
+   transcript is still being made: `get_transcript` and the edit tools wait
+   for it. Its faces come later, minutes for a long video: a tool that
+   places by the face says when they are still being found and when to
+   call it again. `create_shorts` does not wait for them: it finds the
+   faces of only its own stretches, and when that takes longer than one
+   call it says to call it again with the same input. A large video that the person uploads in the workspace is
+   `uploading` while its bytes go up: its sound goes first, so
+   `get_transcript` reads its words within about a minute, long before the
+   file is whole. Plan the edit from them, and place and cut it once it is
+   `ready`. If the project has no footage,
+   `add_media` adds a file that the person attached in the chat or shared
+   publicly, whichever its input takes. Where UltraCut lists `upload_file`,
+   it sends a file from the machine you work on, and its result says what
+   to run. Otherwise call
+   `open_video_workspace`, ask the person to upload it there, and stop.
 2. `get_transcript`. Read all of it before you decide anything. When the
    project has other videos or images, or the footage has no speech, read
    `get_shots` too.
@@ -54,7 +89,7 @@ frames, where it plays in the edit, and one sentence on what it shows.
 
 When the footage is long (a podcast, an interview, a talk, a stream) and the
 person wants clips, highlights, shorts, or the best moments, do not read the
-whole transcript first: an hour of talk is about 20,000 tokens.
+whole transcript first: an hour of talk is about 40,000 tokens.
 
 1. **`get_moments`.** A model reads the transcript and gives the stretches
    that work alone, best first: each with a score, its time and length, its
@@ -106,8 +141,9 @@ is made. Let UltraCut read it:
 
 1. The reference must be in the project, as an upload. A file attached in
    the chat goes in with `add_media` and `use: "reference"`. One uploaded in
-   the workspace shows in `list_media` like any video: ask which file is the
-   reference when it is not clear. UltraCut does not download from
+   the workspace or with `upload_file` shows in `list_media` like any video,
+   and `get_style` makes it the reference: ask which file is the
+   reference when it is not clear. UltraCut takes no video straight from
    Instagram, TikTok, or YouTube: the person saves the video and uploads it.
 2. `get_style` with its `assetId`, once `list_media` shows it as `ready`.
    The first read takes 10 to 30 seconds, at most a minute, and costs no
@@ -146,6 +182,10 @@ of the passes below.
 
 ## Decide the edit from the text
 
+- Scope first. When the request names a part of the video ("the key
+  lines", "the intro", "where she laughs"), edit only that part: read the
+  transcript, choose the words yourself, pass their numbers, and name in
+  your answer what you chose. Do not edit the whole video and then ask.
 - Find what the video is about and which line says it best. That line, or
   the first strong line, opens the video.
 - Keep whole thoughts. Cut side stories, restarts, apologies, and sign-offs
@@ -175,6 +215,9 @@ People who edit use these words. Each one maps to a tool:
 - **Sound design, whoosh, riser, pop**: `get_sound`, then `add_sound`.
 - **Music bed, ducking**: `add_music`. It sits under the voice and comes up
   where nobody speaks.
+- **Mute a track, kill the music, hide the captions**: `update_track` in
+  `apply_operations`, with `muted` or `hidden`; `false` turns it back on.
+  The clips stay as they are.
 - **Contact sheet, storyboard, a look at the edit**: `get_stills`.
 - **J-cut, L-cut** (the sound starts before or runs past the picture),
   speed ramps, and transitions are not possible: say so.
@@ -214,8 +257,16 @@ knows nothing of the words. Most edits end after the second pass.
    the emphasis style of the variant. Give ranges by word number, as
    everywhere: `[{ "first": 9, "last": 9 }, { "first": 14, "last": 15 }]`.
    `style.followFace` puts the captions under the speaker's chin in every
-   shot; the variant `editorial` does that by itself.
-5. **`punch_in`**: after the cuts. Run it again if you cut more.
+   shot; the variant `editorial` does that by itself. Captions that show a
+   few words at a time leave out the full stop and comma at the end of a
+   word; `subtitle` and `typewriter` keep them (`style.punctuation`).
+5. **`punch_in`**: after the cuts. With `words`, only those lines are
+   closer and the rest keeps its framing: "punch in on the key lines" is
+   the three or four lines that carry the video, chosen by you, such as
+   `[{ "first": 9, "last": 21 }, { "first": 88, "last": 97 }]`. The lines
+   step closer than the framing around them, also over an earlier zoom.
+   Without `words` it zooms at every cut of the whole video; run it again
+   if you cut more.
 6. **`add_text`** for a title, a label, or a callout, **`add_picture`** to
    show an uploaded picture while the person keeps talking: variant `full`
    covers the frame and hides a jump cut, `facecam` fills the frame with the
@@ -251,13 +302,16 @@ knows nothing of the words. Most edits end after the second pass.
    standard name (`pop`, `click`, `whoosh`, `ding`, `boom`, `riser`,
    `shutter`, `cash`, `scratch`, `buzzer`). Sounds are shared by
    everyone, so a standard one is ready in seconds.
-   Then `list_media` until it is `ready`, then `add_sound` on a word or a
-   second; use `align: "end"` for a riser. One sound on a key moment does
+   Then `add_sound` right away, on a word or a second: it waits by itself
+   until the sound is ready, so do not call `list_media` in between. Use
+   `align: "end"` for a riser. One sound on a key moment does
    more than one on every cut. `bleep_words` censors a word with no sound
    asset: it mutes the speech, plays a tone, and masks the caption.
 8. **Music last**: `get_music` with a `mood`; the music repeats under a
-   longer video by itself. Then `list_media` until the new asset is `ready`, then
-   `add_music`. Run `add_music` again if the length changes.
+   longer video by itself. Then `add_music` right away: it waits by itself until the
+   music is ready, up to 45 seconds, so do not call `list_media` in
+   between. If it answers that the music is not ready yet, call it again.
+   Run `add_music` again if the length changes.
 
 Every tool calls its named set of values `variant`, and every tool works with
 no options at all. Each result ends with what to do next.
@@ -338,9 +392,10 @@ asked to style.
 
 ## Preset
 
-An account can save a preset: three colors, one of the built-in fonts, one
+An account on the Ultra plan can save a preset: three colors, one of the built-in fonts, one
 of the caption variants, a logo, and a handle. It says who the video is from. It does not say how the video
-is cut.
+is cut. On another plan, `get_preset` says that there are none; style one video with `style`
+on `add_captions` and `add_text`, and a logo with `add_picture`.
 
 - **You rarely call anything.** A project made while the account has a
   default preset carries a copy of it. `add_captions` and `add_text` then take
@@ -505,12 +560,15 @@ count when the person asks for an exact length, and then still cut words.
 ## Check before you answer
 
 - After any cut or move, call `get_transcript` with `view: "edit"`. It shows
-  only what the edit says now: each line is one stretch between cuts. Read
-  across every join: if it does not read like a sentence, fix it.
-- When a tool says a cut is not at a quiet moment, widen the cut to the next
-  word, or tell the person which spot to listen to.
+  only what the edit says now: each line is one sentence as it plays, and
+  `|` marks a join. Read across every join: if it does not read like a
+  sentence, fix it.
+- When a tool says a join is not at a quiet moment, widen the cut to the next
+  word, or tell the person which spot to listen to. A cut at the start or
+  the end of the edit is a trim and has no join.
 - After the look pass and after corrections by frames, call `get_stills`.
-  It renders the edit as the export will and returns one contact sheet:
+  It waits for the preview copy of footage that was just uploaded or cut
+  into a short, so call it with no wait of your own. It renders the edit as the export will and returns one contact sheet:
   a still of each look, numbered left to right and top to bottom, with a
   line for each that names the clips on screen by id. Look at it for text
   or a picture over the face, a caption cut off at an edge, texts on top of
@@ -529,23 +587,30 @@ count when the person asks for an exact length, and then still cut words.
 ## Finish
 
 Say what you kept and cut, the new length, and what the person should watch
-or listen for. Call `export_video` only when the person wants the file; it
-takes about 2.5 times the length of the video, and `get_export` says when
-to ask again and gives the download link.
+or listen for. Suggest a next step only when the video lacks it: the last
+edit's result says what the video has now ("The video now: ...") and what
+it lacks ("Not in it: ..."). Captions offered for a video that has them
+tell the person you did not look; with nothing missing, suggest nothing. Call `export_video` only when the person wants the file; it
+is the slow step, and its result says how long it takes. Call
+`get_export` right after it: it waits for the file and says where the
+person gets it.
 
-Editing costs no credits. An export costs 1 credit for each 6 seconds of
-video, every time, so look at `get_stills` before you export and do not
-export twice for one change. A cut-out costs credits too; each tool says how many,
-and its result says what is left. `get_account_usage` shows the balance
-and the link where the person sees the plans.
+Editing and exports cost no credits. On a plan with 4K exports, a video whose
+footage is 4K comes out in 4K by itself, and the export says so. An export is still the slow step, so
+look at `get_stills` before you export. A cut-out costs credits. Every tool that can spend credits takes
+`dryRun: true`, which gives the exact cost, the time, and the credits left
+without starting anything, and `maxCredits`, which refuses a call that
+would cost more before anything is spent. `get_account_usage` says what
+each costs, shows the balance, and names the page where the person sees
+the plans; each result says what it cost and what is left.
 
 When a limit stops a step, nothing changes: tell the person the fact, give
-them the link to see the plans once, and go on with what is free. Do not
+them once where to see the plans, and go on with what is free. Do not
 quote prices or recommend a plan; you cannot buy credits or change the
 plan. When the person says their plan changed, call the tool again. The
-limit's text and `get_account_usage` give the link. On the free plan an
-export has a small "ultracut.app" in a top corner; say so when you give
-the download link.
+limit's text and `get_account_usage` name that page. On the free plan an
+export has a small UltraCut mark in a top corner; say so when you hand
+over the video.
 
 ## What UltraCut cannot do
 
@@ -558,5 +623,6 @@ without one, open the workspace for the upload and change nothing.
 When asked for something it cannot do, say so and change nothing for that
 part. Do not rebuild it by hand: captions in another language, typed as
 text clips, do not follow the words or later cuts.
+For each such thing, after you checked the tools, call `report_gap` once.
 
 For every operation shape, read `references/operations.md`.
