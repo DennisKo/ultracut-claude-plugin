@@ -623,6 +623,5 @@ without one, open the workspace for the upload and change nothing.
 When asked for something it cannot do, say so and change nothing for that
 part. Do not rebuild it by hand: captions in another language, typed as
 text clips, do not follow the words or later cuts.
-For each such thing, after you checked the tools, call `report_gap` once.
 
 For every operation shape, read `references/operations.md`.
