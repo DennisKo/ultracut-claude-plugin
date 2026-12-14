@@ -15,7 +15,8 @@ frames. It can:
 - lay premade music and sound effects under the video
 - check the result with still frames, then export an MP4
 
-Every change is a new version of the edit, so anything can be undone.
+On the free plan, UltraCut adds a small **ultracut.app** watermark in a
+top corner of each exported MP4. Paid plans remove the watermark.
 
 ## What this plugin holds
 
@@ -37,8 +38,21 @@ you upload, their transcripts, your edits, and your exports. The server
 uses premade music and sound effects; it does not generate images, video,
 or audio with AI.
 
-The plugin itself sends nothing anywhere else. The privacy policy is at
-<https://ultracut.app/privacy>.
+## What the connector can change
+
+- It can create projects, edit timelines, and save MP4 exports in your
+  account. You can undo timeline edits.
+- You can upload files in the workspace. With `add_media`, UltraCut
+  fetches a file from a public HTTPS link you supply and saves a copy
+  in your project. The site that hosts the file receives the request.
+- `delete_media` deletes a file and its clips from the project. Undo can
+  restore them only if the file was on the timeline. Existing exports stay.
+- `set_preset` can overwrite a saved preset. You cannot undo this change.
+- `green_screen` can use account credits for a cutout after you agree.
+
+The connector cannot publish your video, send it to another person, make
+payments, or change account access. Anyone you give an export link to
+can use it while it is valid. See <https://ultracut.app/privacy>.
 
 ## Other AI models that UltraCut uses
 
