@@ -52,10 +52,19 @@ yours, and none of them trains on your content.
   Gateway, writes:
   - the one-sentence description of each shot of your videos and of each
     picture you upload, from frames of it (what `get_shots` shows);
+  - the color look that suits each video and picture you upload, with the
+    reason, from one frame of it shown in every look (the look that
+    `grade_color` adds unless Claude names another);
   - the moments of a long video, with their titles and reasons, from its
     transcript and what you asked the moments to be about (`get_moments`);
   - how a reference video is laid out, from its frames, and what its
     opening line, format, and ending are, from its words (`get_style`).
+- **Claude Sonnet, run by Anthropic** and called through Cloudflare AI
+  Gateway, writes up to four next steps that a video most likely needs,
+  each with the fact behind it (what `get_ideas` gives and the workspace
+  shows as buttons). It reads the names of your files, the descriptions of
+  their shots, what is said in them, their colors, what the edit has and
+  lacks, and its latest changes.
 
 Every other result, such as an edit, a timeline, or an export, comes from
 UltraCut's own code, not from a model.

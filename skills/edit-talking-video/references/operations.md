@@ -34,7 +34,8 @@ A clip is named by `type`.
 
 Optional for media: `sourceStart` (first source frame), `duration`, `fit`
 (`cover` by default), `volume` (0 to 2), `fadeIn`, `fadeOut`, `framing`
-(`{ "scale": 1.14, "x": 0, "y": 0.05 }`), `framingEnd`.
+(`{ "scale": 1.14, "x": 0, "y": 0.05 }`), `framingEnd`, `grade` (a whole
+grade as `grade_color` sets it, or `null`; use `grade_color` instead).
 
 ```json
 { "type": "text", "start": 0, "duration": 75, "text": "Airports are not real" }
