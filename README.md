@@ -20,9 +20,16 @@ top corner of each exported MP4. Paid plans remove the watermark.
 
 ## What this plugin holds
 
-- **The `edit-talking-video` skill.** It teaches Claude how to edit a talking
-  video with the UltraCut tools: the order of the passes, how to cut by
-  words, and how to check an edit that it cannot watch.
+- **Four skills** that teach Claude to use the UltraCut tools:
+  - `edit-talking-video`: the core. The order of the passes, how to cut by
+    words, captions, zooms, titles, pictures, and how to check an edit that
+    it cannot watch.
+  - `long-video-to-shorts`: find the best moments of a podcast, an
+    interview, or a talk, and make each one a short.
+  - `edit-like-a-reference`: edit in the style of another video or reel,
+    and keep a brand's colors, fonts, and logo in a preset.
+  - `add-music-and-sound`: premade music, sound effects, bleeps, and cuts
+    on the beat.
 - **The UltraCut connector:** UltraCut's remote MCP server,
   `https://ultracut.app/claude/mcp`.
 
@@ -42,7 +49,8 @@ or audio with AI.
 
 - It can create projects, edit timelines, and save MP4 exports in your
   account. You can undo timeline edits.
-- You can upload files in the workspace. With `add_media`, UltraCut
+- You can upload files in the workspace, including a video you attached
+  in the chat: Claude cannot pass an attachment to UltraCut. With `add_media`, UltraCut
   fetches a file from a public HTTPS link you supply and saves a copy
   in your project. The site that hosts the file receives the request.
 - `delete_media` deletes a file and its clips from the project. Undo can

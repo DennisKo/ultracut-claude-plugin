@@ -23,6 +23,7 @@ something: give one when a later operation in the same batch needs it.
 | `copy_range`     | `trackId`, `start`, `end`, `to`, optional `fade`: plays the frames again from frame `to`; later clips move back                                 |
 | `set_frame_rate` | `fps`: 24, 25, 30, 50, or 60. Allowed only while the timeline has no clips                                                                      |
 | `set_size`       | `width`, `height` in pixels (16 to 4096): the frame of the video, at any time. A project made without a size takes the shape of its first video |
+| `set_motion`     | `motion`: `bold` (the default), `calm`, or `playful`: how every entrance, exit, move, and graphic of the video moves                            |
 
 ## Clips
 
@@ -104,10 +105,22 @@ The picture is fitted into the box and the layers below show around it.
 
 A boxed clip also takes `rotation` (degrees, for a card that leans), `exit`
 (`pop`, `fade`, `none`), `animation` `fade`, and `boxEnd`: a second box that
-the clip moves to at a steady speed while it plays. Some of `box` must be in
-the frame; `boxEnd` may be outside, to slide the picture out. A box may be
-wider than the frame: `{ "x": 0, "y": 0.1, "width": 2.4, "height": 0.2 }`
-with a `boxEnd` at `"x": -1.4` is a strip that scrolls to the left.
+the clip moves to while it plays, speeding up and slowing down as a camera
+does. Some of `box` must be in the frame; `boxEnd` may be outside, to slide
+the picture out. A box may be wider than the frame:
+`{ "x": 0, "y": 0.1, "width": 2.4, "height": 0.2 }` with a `boxEnd` at
+`"x": -1.4` and `"move": { "ease": "steady" }` is a strip that scrolls to the
+left at one speed. `move` works the same for `framingEnd` and on drawings
+and parts.
+
+A clip over the whole frame takes `transition` (`zoom`, `whip`, `flash`, or
+`none`): how it comes in on the cut before it, over its first frames,
+without taking time. `add_transitions` sets it on the cuts of the main
+video; set it with `update_clip` on a cutaway to whip into it.
+
+A `pop` grows in past its size and settles back; a `fade` comes in from a
+blur and a little below its place; an exit is shorter than the entrance. How
+strong and how long is the video's motion, set with `set_motion`.
 
 `"behindPerson": true` on a media clip, a text clip, or a drawing clip draws it behind the
 person: right above the main video, with the person drawn again over it,
@@ -167,20 +180,24 @@ shares of the drawing, `x` from the left and `y` from the top: of the frame,
 or of the clip's `box` when it has one. A part may reach outside. Each part
 has a `kind`:
 
-| `kind`      | Fields                                                                                                                                                   |
-| ----------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `line`      | `from` and `to` (`{ "x", "y" }`), `color`, `lineWidth`, `curve`                                                                                          |
-| `arrow`     | The same as `line`. The head is at `to`.                                                                                                                 |
-| `rectangle` | `box`, `boxEnd`, `color` (`null` leaves only the border), `borderColor`, `lineWidth`, `cornerRadius` (0 to 0.5), `rotation`                              |
-| `ellipse`   | The same as `rectangle`, without `cornerRadius`. With `"color": null` and a `borderColor` it is a ring.                                                  |
-| `cursor`    | A mouse pointer. `at` is its tip, `atEnd` where it moves to, `size` its height as a share of the frame height (0.045 by default), `color`, `borderColor` |
-| `text`      | One line of letters as tall as its `box`: `text`, `font`, `align` (`left`, `center`, `right`), `color`, `boxEnd`, `rotation`. An emoji works as an icon. |
+| `kind`      | Fields                                                                                                                                                                                                                                                           |
+| ----------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `line`      | `from` and `to` (`{ "x", "y" }`), `color`, `lineWidth`, `curve`                                                                                                                                                                                                  |
+| `arrow`     | The same as `line`. The head is at `to`.                                                                                                                                                                                                                         |
+| `rectangle` | `box`, `boxEnd`, `color` (`null` leaves only the border), `borderColor`, `lineWidth`, `cornerRadius` (0 to 0.5), `rotation`                                                                                                                                      |
+| `ellipse`   | The same as `rectangle`, without `cornerRadius`. With `"color": null` and a `borderColor` it is a ring.                                                                                                                                                          |
+| `cursor`    | A mouse pointer. `at` is its tip, `atEnd` where it moves to, `size` its height as a share of the frame height (0.045 by default), `color`, `borderColor`                                                                                                         |
+| `text`      | One line of letters as tall as its `box`: `text`, `font`, `align` (`left`, `center`, `right`), `color`, `boxEnd`, `rotation`. An emoji works as an icon. `marker`, a color such as `"#ffe14d"`, sweeps a highlighter behind the letters just after they come in. |
+| `counter`   | A number as tall as its `box` that counts from `from` (0) up to `to` as it comes in and lands on it: `prefix` (`"$"`), `suffix` (`"%"`, `"k"`), `decimals`, `font` (`bold`), `align`, `color`                                                                    |
+| `bars`      | A bar chart in its `box` whose bars grow one after another: `values` (1 to 8), `labels`, `unit` after each value, `color`, `highlight` (the place of one bar from 0) in `accentColor`, `textColor` for the values and labels, `font`                             |
 
 Every part also takes:
 
 - `animation`: `draw`, `pop`, `fade`, or `none` (the default). `draw` draws
   a line, an arrow, or the border of a rectangle or an ellipse on as a pen
-  would, in 0.4 seconds; other parts refuse it.
+  would, in about half a second; other parts refuse it. A `counter`, a
+  `bars`, or a `text` with a `marker` runs its own animation with any
+  animation but `none`, which shows it done.
 - `start` and `end`: the frames of the clip between which the part shows.
   Without them it shows for the whole clip.
 - `shadow`: `true` puts a soft shadow under it, which keeps a white line
@@ -190,8 +207,8 @@ Every part also takes:
 0.008 by default. `curve` bows a line by that share of its length, positive
 to its right as it goes and negative to its left; 0.2 is a clear bow.
 
-A part with `boxEnd`, or a `cursor` with `atEnd`, moves there at a steady
-speed between its `start` and its `end`. For a move in several legs, use one
+A part with `boxEnd`, or a `cursor` with `atEnd`, moves there between its
+`start` and its `end`, easing in and out unless its `move` is `steady`. For a move in several legs, use one
 part for each leg. This card is a small mock-up of a timeline: clips pop in,
 and a pointer comes to the last one and drags it along its lane.
 
@@ -262,8 +279,8 @@ and a pointer comes to the last one and drags it along its lane.
 }
 ```
 
-`update_clip` on a drawing takes `box`, `boxEnd`, `rotation`, `animation`,
-`exit`, `behindPerson`, and `parts`, which replaces every part: send the
+`update_clip` on a drawing takes `box`, `boxEnd`, `move`, `rotation`,
+`animation`, `exit`, `behindPerson`, and `parts`, which replaces every part: send the
 whole list, as `get_timeline` shows it, with your change. A cut inside a
 drawing shortens it and keeps its parts in step. `get_timeline` with
 `includeFaces: true` says where the speaker's face is, to aim at it.
